@@ -1,0 +1,110 @@
+drop table if exists zepto;
+create table zepto(
+id_uniq SERIAL PRIMARY KEY, 
+Category varchar(120),
+name varchar(120) NOT NULL,
+mrp NUMERIC(8,2),
+discountPercent NUMERIC(5,2),
+availableQuantity INTEGER,
+discountedSellingPrice numeric(8,2),
+weightInGms integer,
+outOfStock boolean,
+quantity integer);
+
+select * from zepto;
+
+--data exploration
+select count(*) from zepto;
+--sample data
+select * from zepto
+limit 10;
+
+
+--null values
+select * from zepto 
+where name is null 
+or  name is null 
+or  category is null 
+or  mrp is null 
+or  discountpercent is null 
+or  availablequantity is null 
+or  discountedSellingPrice is null 
+or  weightingms is null 
+or  outofstock is null 
+or  quantity is null ;
+
+--diff prod categories
+select distinct category from zepto
+order by category;
+
+
+--stock
+select outofstock,count(id_uniq)
+from zepto
+group by outofstock;
+
+-- product namepresent multiple times
+select name, count(id_uniq) as "num"
+from zepto
+group by name
+having count(id_uniq)>1
+order by count(id_uniq) desc;
+
+
+--data cleaning
+select * 
+from zepto 
+where mrp = 0 or discountedsellingprice = 0;
+
+-- delete
+delete from zepto 
+where id_uniq = 3607;
+
+
+update zepto
+set mrp = mrp/100.0,
+discountedsellingprice = discountedsellingprice/100.0;
+
+select * from zepto;
+
+
+select distinct name ,mrp , discountpercent
+from zepto
+order by discountpercent desc
+limit 10;
+
+
+select distinct name , mrp 
+from zepto
+where outOfStock = TRUE and mrp > 300
+order by mrp desc;
+
+select category, sum(discountedsellingprice*availableQuantity) as total_revenue
+from zepto
+group by category;
+
+
+select distinct name
+from zepto
+where mrp >500 and discountPercent <10;
+
+select distinct category,round(avg(discountPercent),2) as avg 
+from zepto
+ group by category
+ order by avg desc
+ limit 5;
+
+select distinct name, weightInGms, discountedSellingPrice, 
+round(discountedSellingPrice/weightInGms,2) as price_per_gram
+from zepto
+where weightInGms >=100
+order by price_per_gram;
+
+
+select distinct name,weightInGms,
+case when weightInGms < 1000 then 'Low'
+ when weightInGms < 5000 then 'Medium'
+else 'Bulk'
+end as wg
+from zepto;
+
